@@ -1942,6 +1942,7 @@ SalaryConfig.LEE_NOTICE = 1.2
 SalaryConfig.LEE_TATTLE = 35
 SalaryConfig.LEE_COOLDOWN = 25 -- 같은 사람을 다시 고자질하기까지 (초)
 SalaryConfig.LEE_BRIBE_COST = 1000
+SalaryConfig.LEE_BRIBE_GRACE = 90 -- ☕ 커피 덕분에 한 번 눈감아 준 뒤, 이만큼(초)은 나를 안 지켜봐요 (바로 다시 감시하면 상납한 보람이 없어서)
 SalaryConfig.LEE_IGNORE_RANK = 5 -- 과장부터는 이과장과 동급이라 고자질 안 당해요
 SalaryConfig.TEST_LEE = false -- 🧪 true면 스튜디오에서 요일 상관없이 매일 출근 (실제 게임엔 영향 없음)
 

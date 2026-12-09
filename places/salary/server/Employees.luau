@@ -474,6 +474,7 @@ function Employees.start(office, boss, dayCycle, remotes, coworkers, events, lee
 		player:SetAttribute("HeldGiftId", d.heldGift or "")
 		player:SetAttribute("LeeWatch", math.clamp(d.leeWatch / SalaryConfig.LEE_NOTICE, 0, 1))
 		player:SetAttribute("LeeBribed", d.leeBribed)
+		player:SetAttribute("CoffeePass", daily(d).coffee == true) -- 🎟️ 커피 정기권 (이과장 경고 문구용)
 		local held = d.heldSnack
 		local heldInfo = held and SalaryConfig.getSnack(held.id)
 		player:SetAttribute("HeldSnack", if heldInfo then heldInfo.id else "")
@@ -2965,7 +2966,9 @@ function Employees.start(office, boss, dayCycle, remotes, coworkers, events, lee
 			-- 👀 이과장: 농땡이를 LEE_NOTICE초 보면 고자질
 			-- (과장부터는 동급이라 이과장이 고자질하지 않아요)
 			local leeSees = d.profile.rank < SalaryConfig.LEE_IGNORE_RANK and lee:sees(character)
-			if leeSees and rate > 0 then
+			if leeSees and now < d.leeCooldownUntil then
+				d.leeWatch = 0 -- (막 고자질했거나 커피로 눈감아 준 직후: 한동안은 안 지켜봐요)
+			elseif leeSees and rate > 0 then
 				d.leeWatch += dt
 				if d.leeWatch >= SalaryConfig.LEE_NOTICE and now >= d.leeCooldownUntil then
 					d.leeWatch = 0
@@ -2978,8 +2981,9 @@ function Employees.start(office, boss, dayCycle, remotes, coworkers, events, lee
 						publishCollection(player, d)
 					elseif d.leeBribed then
 						d.leeBribed = false
+						d.leeCooldownUntil = now + SalaryConfig.LEE_BRIBE_GRACE -- (한동안은 나를 안 지켜봐요)
 						lee:say("…☕ 커피 값으로 못 본 걸로 할게요~", 3)
-						remotes.Notify:FireClient(player, "☕ 이과장이 커피 덕분에 눈감아 줬어요! (오늘 커피 효과 끝)")
+						remotes.Notify:FireClient(player, `☕ 이과장이 커피 덕분에 눈감아 줬어요! 잠깐은 안 쳐다봐요. (커피 효과는 이걸로 끝 · 하루 종일은 🎟️ 커피 정기권)`)
 						unlockAchievement(player, d, "lee_bribe")
 						publishCollection(player, d)
 					else
@@ -3127,7 +3131,7 @@ function Employees.start(office, boss, dayCycle, remotes, coworkers, events, lee
 		end
 		d.profile.money -= SalaryConfig.LEE_BRIBE_COST
 		d.leeBribed = true
-		remotes.Notify:FireClient(player, "☕ 커피 상납 완료! 오늘 이과장 고자질을 한 번 막아 줘요.")
+		remotes.Notify:FireClient(player, "☕ 커피 상납 완료! 이과장 고자질을 한 번 막아 줘요. (막아 준 뒤 잠깐은 안 쳐다봐요 · 하루 종일은 🎟️ 커피 정기권)")
 		publish(player, d)
 		return true
 	end

@@ -1587,7 +1587,11 @@ RunService.RenderStepped:Connect(function()
 	leeText.Visible = leeWatch > 0
 	if leeWatch > 0 then
 		local filled = math.ceil(leeWatch * 5)
-		leeText.Text = `👀 이과장이 보고 있어요! 얼른 일하는 척! {string.rep("🟥", filled)}{string.rep("⬜", 5 - filled)}`
+		-- ☕ 커피를 상납해 뒀으면 "이번 한 번은 봐줘요"라고 알려 줘요 (예전엔 똑같이 "일하는 척!"만 떠서 커피가 안 먹힌 줄 알았어요)
+		local shield = if player:GetAttribute("CoffeePass") == true then " ☕ 정기권: 못 본 척해 줘요"
+			elseif player:GetAttribute("LeeBribed") == true then " ☕ 커피 효과로 이번 한 번은 봐줘요"
+			else " 얼른 일하는 척!"
+		leeText.Text = `👀 이과장이 보고 있어요!{shield} {string.rep("🟥", filled)}{string.rep("⬜", 5 - filled)}`
 	end
 	-- 시계
 	local minute = ReplicatedStorage:GetAttribute("SalaryMinute") or SalaryConfig.START_MINUTE
